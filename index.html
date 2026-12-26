@@ -5077,6 +5077,7 @@ const PORTAL_EDGE=[[12,10],[11,11],[13,11],[12,12]];
 const PORTAL_X=PORTAL_CELL[0]+0.5, PORTAL_Y=PORTAL_CELL[1]+0.5;
 
 function applyRealm(r){
+  CHUNKS.length=0; galFl.forEach(f=>f.d.remove()); galFl.length=0;   /* _66: another place starts without flying pieces and floating text */
   RL=REALM[r];
   loadGeo(r);                     // the two realms are different rooms now
   WALLTEX=RL.walls; CEIL=RL.ceil; WFLIP=r===2?1:0;   /* _38 */
@@ -5512,7 +5513,7 @@ function pfShow(ts){
    GPU, GC, the audio thread's neighbours). Kept for the last 5 runs in
    localStorage, so it survives a crash or a reload. PAUSE -> FPS REPORT
    shows it with a COPY button. Nothing here runs while the meter is off. */
-const BUILD='_65';
+const BUILD='_66';
 /* _34: STANDING RULE (Carlos) -- the main menu shows the build, top-right, from BUILD */
 try{ const vt=document.getElementById('verTag'); if(vt) vt.textContent='v'+BUILD.slice(1); }catch(e){}
 const BB={runs:[], cur:null, curG:null, lastTs:0, dirty:false, saveT:0,
@@ -5755,9 +5756,9 @@ addEventListener('resize',()=>{ PF.placed=false; },{passive:true});
 const list=[], LPOOL=[]; let lpN=0;
 function lent(){
   let o=LPOOL[lpN];
-  if(!o) o=LPOOL[lpN]={d:0,e:null,p:null,pk:null,po:0,rk:null,bo:null,pr:null};
+  if(!o) o=LPOOL[lpN]={ch:null,d:0,e:null,p:null,pk:null,po:0,rk:null,bo:null,pr:null};
   lpN++;
-  o.e=null; o.p=null; o.pk=null; o.po=0; o.rk=null; o.bo=null; o.pr=null;
+  o.ch=null; o.e=null; o.p=null; o.pk=null; o.po=0; o.rk=null; o.bo=null; o.pr=null;
   return o;
 }
 function setupRender(){
@@ -7052,6 +7053,7 @@ function resolveArena(id){
   return a||ARENAS[(Math.random()*ARENAS.length)|0];
 }
 function newGame(){
+  CHUNKS.length=0; galFl.forEach(f=>f.d.remove()); galFl.length=0;   /* _66 */
   const pre=resolveArena(pickedArena);
   const others=ARENAS.filter(a=>a!==pre);
   const grove=others[(Math.random()*others.length)|0];
@@ -7709,9 +7711,9 @@ function drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
   const trY=invDet*(-planeY*sx+planeX*sy);
   if(trY<=0.14) return;
   const scr=((W*0.5)*(1+trX/trY))|0;
-  const hgt=(H*T.sc*e.grow)/trY;
+  const br65=idleBreath(e), hgt=(H*T.sc*e.grow)/trY*br65;   /* _66: it breathes */
   if(hgt<2) return;
-  const wid=hgt;
+  const wid=hgt/(br65*br65);
   const bob=Math.sin(G.t*4.5+e.seed)*hgt*0.045;
   const y1=horizon+(H*EYE_Z)/trY-(H*e.lz)/trY+bob;
   const y0=y1-hgt;
@@ -7722,7 +7724,8 @@ function drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
      the hatch, is partly below the floor — never draw that part */
   const cy1=Math.min(H,(y1|0)+1, e.gal?((horizon+(H*EYE_Z)/trY+bob)|0)+1:H);
   if(cx0>=cx1||cy0>=cy1) return;
-  const spr=SPRITES[e.spr>=0?e.spr:T.spr];   /* _57: its own look */
+  const spr=enemySpr(e,T);   /* _57: its own look, _66: in 4 frames */
+  const B65=(e.brk||e.crk)?brkOf(e):null, bm=B65&&B65.m, bk=e.brk|0, bc=e.crk|0;
   let fog=1-clamp((trY-FOG_START)/(FOGE-FOG_START),0,1);
   fog=Math.min(1,fog*fog*0.94+0.10);   /* _57: was up to 1.04 -> close enemies' colours wrapped (green DRIFTER body, cyan->yellow ZIPPER outline) */
   const fl=e.flash>0?clamp(e.flash*3.4,0,1):0;
@@ -7750,7 +7753,8 @@ function drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
   if(SROW.length<H) SROW=new Int32Array(H);
   for(let syp=cy0;syp<cy1;syp++) SROW[syp]=((syp-y0)*SPR/hgt)|0;
   for(let t=0,q=cy0;t<=SPR;t++){ while(q<cy1&&SROW[q]<t) q++; SFIRST[t]=q; }
-  if(!tf&&!fl&&!e.gdark){
+  const gfi=bm?Math.max(fi,150):0, gw=bm?0.80+0.20*Math.sin(G.t*6+e.seed):0;
+  if(!tf&&!fl&&!e.gdark&&!bm){
     const fr=FOGR*ifi, fg=FOGG*ifi, fb=FOGB*ifi;
     for(let sxp=cx0;sxp<cx1;sxp++){
       if(trY>=zbuf[sxp]) continue;
@@ -7786,6 +7790,9 @@ function drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
       const typ=SROW[syp];
       const c=spr[typ*SPR+txp], a=c>>>24;
       if(a<20) continue;
+      if(bm){ const v=bm[typ*SPR+txp]; if((v&4)&&(bk>>(v&3)&1)) continue;   /* _66: a piece that is gone */
+        if(a>=120){ const h=(v>>8)&(bk|bc); if(h||((v>>4)&bk)){ const g=B65.col, w=h&bk?0.62:0;   /* wet edge, crack line */
+          buf[syp*W+sxp]=(0xFF000000|((((g[2]+(255-g[2])*w)*gw*gfi+FOGB*(256-gfi))>>8)<<16)|((((g[1]+(255-g[1])*w)*gw*gfi+FOGG*(256-gfi))>>8)<<8)|(((g[0]+(255-g[0])*w)*gw*gfi+FOGR*(256-gfi))>>8))>>>0; continue; } } }
       let r=c&255, g=(c>>>8)&255, b=(c>>>16)&255;
       if(tf){ r+=(tr-r)*tf; g+=(tg-g)*tf; b+=(tb-b)*tf; }
       if(fl){ r+=(255-r)*fl; g+=(255-g)*fl; b+=(255-b)*fl; }
@@ -8045,6 +8052,7 @@ function render(){
     if(d2>FX.cullD2) continue;
     const o=lent(); o.d=d2; o.p=p; list.push(o);
   }
+  for(let i=0;i<CHUNKS.length;i++){ const c=CHUNKS[i], o=lent(); o.d=(c.x-px)*(c.x-px)+(c.y-py)*(c.y-py); o.ch=c; list.push(o); }   /* _66 */
   list.sort((a,b)=>b.d-a.d);
   const invDet=1/(planeX*dirY-dirX*planeY);
   if(pfOn){ const n=performance.now(); PF.acc[3]+=n-pt; pt=n; }
@@ -8052,7 +8060,8 @@ function render(){
   for(let k=0;k<list.length;k++){
     const it=list[k];
     if(pfOn){ const n=performance.now(); if(pc>=0) PF.acc[pc]+=n-pt; pt=n; pc=it.e?4:(it.p?5:6); }
-    if(it.e) drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
+    if(it.ch) brkDraw(it.ch,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
+    else if(it.e) drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
     else if(it.p) drawPart(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
     else if(it.pk) drawPickup(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
     else if(it.pr) drawProp(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet);
@@ -9418,7 +9427,7 @@ function fire(){
   const hitTally=new Map();       // enemy -> total damage, so a 9-pellet hit is one impact
   for(let p=0;p<w.pellets;p++) firePellet(w,dmgEach,batch,hitTally,p);
   batch.forEach(d=>commit(d));
-  hitTally.forEach((amt,e)=>{ if(G.alive.indexOf(e)>=0) damageEnemy(e,amt,Math.cos(G.ang),Math.sin(G.ang)); });
+  hitTally.forEach((amt,e)=>{ if(G.alive.indexOf(e)>=0) { damageEnemy(e,amt,Math.cos(G.ang),Math.sin(G.ang)); brkCheck(e); } });
   if(hitTally.size) G.hitT=0;   /* _59: hit marker on the crosshair */
   if(hitTally.has('vc')) vcHit();   /* _37 */
 }
@@ -9485,7 +9494,7 @@ function explodeBucket(r){
     if(d>r.splash) continue;
     const f=1-d/r.splash;
     const amt=(d<0.5?r.dmg:0)+r.splashDmg*f;
-    if(amt>0){ damageEnemy(e,amt,dx/(d||1),dy/(d||1)); G.hitT=0; }
+    if(amt>0){ brkNoteBlast(e,amt,cx,cy,cz); damageEnemy(e,amt,dx/(d||1),dy/(d||1)); brkCheck(e); G.hitT=0; }
   }
   if(G.realm===0){ const c=vcFind();   /* _37: one hit for a bucket that bursts in range */
     if(c&&!c.open&&Math.hypot(c.x-cx,c.y-cy)<=r.splash) vcHit(); }
@@ -9547,12 +9556,12 @@ function firePellet(w,dmgEach,batch,hitTally,pIdx){
     if(t<=0.15||t>maxE) continue;
     const T=ETYPE[e.t];
     const z=EYE+slope*t;                       // ray height where it passes them
-    if(SHOT_SHAPE){ if(!enemyHitAt(e,T,ex*dy-ey*dx,z)) continue; }   /* _52 */
+    if(SHOT_SHAPE){ if(!enemyHitAt(e,T,ex*dy-ey*dx,z)||brkGone(e,T,ex*dy-ey*dx,z)) continue; }   /* _52 */
     else {
       if(Math.abs(ex*dy-ey*dx) >= T.rad*1.15) continue;
       if(z<e.lz-0.12 || z>e.lz+T.sc+0.12) continue;
     }
-    cand.push({t:t,e:e});
+    cand.push({t:t,e:e,d:ex*dy-ey*dx,z:z});
   }
   cand.sort((a,b)=>a.t-b.t);
   /* _37: the Void Cache stops what reaches it; one hit per trigger pull (fire() reads the 'vc' key) */
@@ -9567,7 +9576,7 @@ function firePellet(w,dmgEach,batch,hitTally,pIdx){
   for(let i=0;i<cand.length && left>0;i++){
     left--;
     const e=cand[i].e;
-    hitTally.set(e,(hitTally.get(e)||0)+dmgEach);
+    hitTally.set(e,(hitTally.get(e)||0)+dmgEach); brkNote(e,dmgEach,cand[i].d,cand[i].z);
     dealt=true;
   }
   if(dealt) return;
@@ -10899,7 +10908,7 @@ function galCrateTopple(p){
   if(i>=0){
     G.galDefs[i].closed=true;
     const sp=G.galSpots[i];
-    if(sp.busy&&sp.tell>0){ sp.busy=false; sp.tell=0; G.galQ.unshift(sp.hpKeep>0?{t:sp.type,hp:sp.hpKeep}:sp.type); sp.hpKeep=0; }
+    if(sp.busy&&sp.tell>0){ sp.busy=false; sp.tell=0; G.galQ.unshift(sp.hpKeep>0?{t:sp.type,hp:sp.hpKeep,b:sp.bKeep||null}:sp.type); sp.hpKeep=0; sp.bKeep=null; }
     for(let j=G.alive.length-1;j>=0;j--){ const e=G.alive[j]; if(e.gal&&e.gsp===i&&e.chg!==2) galRelease(e,false); }
   }
   G.credits+=GAL_CRATE_CR; G.waveCredits+=GAL_CRATE_CR; G.galCredits+=GAL_CRATE_CR;
@@ -11553,7 +11562,7 @@ function galBeginPop(){
   if(!free.length||!G.galQ.length) return;
   const i=free[(Math.random()*free.length)|0];
   const sp=G.galSpots[i], d=G.galDefs[i];
-  sp.busy=true; sp.tell=GAL_TELL; sp.pt=0; { const q=G.galQ.shift(); sp.type=(typeof q==='object')?q.t:q; sp.hpKeep=(typeof q==='object')?q.hp:0; }   /* _62 */
+  sp.busy=true; sp.tell=GAL_TELL; sp.pt=0; { const q=G.galQ.shift(); sp.type=(typeof q==='object')?q.t:q; sp.hpKeep=(typeof q==='object')?q.hp:0; sp.bKeep=(typeof q==='object')?q.b||null:null; }   /* _62 */
   if(d.g!==undefined) G.galPillarNext[d.g]=1-d.s;
   const pan=clamp((d.x-G.px)*0.25,-1,1);
   if(d.prop&&d.prop.kind==='shutter'){ d.prop.want=1; A.rattle(pan); }
@@ -11570,7 +11579,7 @@ function galAppear(i){
   const a=G.galDefs[i], sp=G.galSpots[i];
   const e=mkEnemy(sp.type,a.x,a.y,0.12);
   e.gal=1; e.gsp=i;
-  if(sp.hpKeep>0){ e.hp=Math.min(e.hp,sp.hpKeep); }   /* _62: a target that ducked comes back with its damage */
+  if(sp.hpKeep>0){ e.hp=Math.min(e.hp,sp.hpKeep); if(sp.bKeep) Object.assign(e,sp.bKeep); } sp.bKeep=null;   /* _62: a target that ducked comes back with its damage */
   sp.hpKeep=0;
   e.galT=galRand(GAL_PEEK); e.aim=galRand(GAL_AIM); e.gwind=0;
   e.lz+=GAL_LIFT;
@@ -11668,7 +11677,7 @@ function galFloatTick(dt){
   const hor=0.5+clamp(G.pitch,-PITCH_DN,PITCH_UP);
   for(let i=galFl.length-1;i>=0;i--){
     const f=galFl[i]; f.t+=dt;
-    if(f.t>=GALF_T||!G.inGal){ f.d.remove(); galFl.splice(i,1); continue; }
+    if(f.t>=GALF_T){ f.d.remove(); galFl.splice(i,1); continue; }
     const sx=f.x-G.px, sy=f.y-G.py, trX=inv*(dirY*sx-dirX*sy), trY=inv*(-plY*sx+plX*sy);
     if(trY<=0.14){ f.d.style.opacity='0'; continue; }
     const z=f.z+GALF_RISE*f.t/GALF_T;
@@ -11782,7 +11791,7 @@ function galRelease(e,killed){
   if(a.prop&&a.prop.kind==='shutter'){ a.prop.want=0; A.clank(clamp((a.x-G.px)*0.25,-1,1)); }
   for(let k=0;k<12;k++)
     burst(a.tx,a.ty,0.3+Math.random()*1.0,[130,130,155],1,0,0);
-  G.galQ.push(e.hp<e.maxhp-0.5?{t:e.t,hp:e.hp}:e.t);   /* it went back in. It will come out again -- _62: with its damage */
+  G.galQ.push(e.hp<e.maxhp-0.5?{t:e.t,hp:e.hp,b:e.qd?{qd:e.qd,brk:e.brk|0,crk:e.crk|0,spr:e.spr,hs:e.hs,look:e.look}:null}:e.t);   /* it went back in. It will come out again -- _62: with its damage */
 }
 /* ---- the shot (_13) ----
    It used to be hitscan: the wind-up ended and your integrity dropped, with
@@ -13408,7 +13417,7 @@ function update(dt){
   if(comboT2>0){comboT2-=dt; if(comboT2<=0) el('combo').style.opacity='0';}
   if(alertT>0){alertT-=dt; if(alertT<=0) el('alertMsg').style.opacity='0';}
   if(G.safeT>0&&G.mode==='play') G.safeT=Math.max(0,G.safeT-dt);   /* _51 */
-  safeFx(); galFloatTick(dt);
+  safeFx(); galFloatTick(dt); brkStep(dt);
   if(G.flash>0){G.flash-=dt*3.2; el('dmgv').style.opacity=String(clamp(G.flash,0,1)*0.8);}
   if(G.swap>0) G.swap-=dt;
   updateRockets(dt);
@@ -15108,6 +15117,144 @@ function menuKey(e){
    chips, so those carry their own data-t and get labelled by the same pass. */
 applyStaticText();
 
+/* =====================================================================
+   enemies66.js: build _66, enemies alive (from core65.js of the 2026-12-24 mockup, arena looks left out: they are _67).
+   Knobs = Carlos's picks of 2026-12-26: 4 frames, normal speed, breathing on, 30 %, +6 / +18, cracks, shots fly through gaps, buckets count.
+   ===================================================================== */
+
+/* ---------- _66 IDLE: 2 or 4 frames per enemy look ----------
+   The art already takes a phase. sin(0) = sin(half a turn), so the 2-frame loop uses the two ends (1/4 and 3/4). */
+let IDLE_N=4, IDLE_SPD=7, IDLE_BREATH=1;
+const IDLE_HALF={'1A':1,'1B':1};           /* STING DART and NEON WASP pulse twice a cycle: at 0, 1/4, 1/2, 3/4 they are 4 times the same picture, so they take half steps */
+const LOOK_FR={};                          /* sprite index -> its 4 textures (the first one is today's) */
+function buildIdle(){
+  try{ NP_LOOK_ART.forEach((looks,t)=>looks.forEach((L,j)=>{
+    const o=LOOK_SPR[t]&&LOOK_SPR[t][j]; if(!o) return;
+    const F=[SPRITES[o.spr]];
+    for(const ph of [0.25,0.5,0.75]){ const cv=mkCv(SPR,SPR); L.draw(cv.getContext('2d',{willReadFrequently:true}),IDLE_HALF[t+L.k]?ph/2:ph); F.push(u32of(cv)); }
+    LOOK_FR[o.spr]=F;
+  })); }catch(err){ for(const i in LOOK_FR) delete LOOK_FR[i]; console.warn('idle frames unavailable, still art kept',err); }   /* never stops the loading */
+}
+function enemySpr(e,T){
+  const i=e.spr>=0?e.spr:T.spr, F=IDLE_N>1?LOOK_FR[i]:null;
+  if(!F) return SPRITES[i];
+  const k=(G.t*IDLE_SPD+e.seed*3)|0;
+  return F[IDLE_N===2?1+2*(k&1):k&3];
+}
+/* only the enemies that have idle frames breathe: the Warden, its minis and the Grove's critters stay as they are */
+const idleBreath=e=>IDLE_BREATH&&LOOK_FR[e.spr]?1+Math.sin(G.t*2.7+e.seed*1.3)*0.028:1;
+
+/* ---------- _66 BREAKING QUARTERS (BULWARK, MONOLITH) ----------
+   One break map per look, 128x128, serves every idle frame. Per texel:
+     bits 0-1  the quarter it belongs to (0 top left, 1 top right, 2 bottom left, 3 bottom right, as you see it)
+     bit  2    it flies off with its quarter (clear = the core, which always stays)
+     bits 4-7  wet paint edge once quarter 0..3 is gone
+     bits 8-11 the bright line right at the break (also the warning crack) */
+let BRK_ON=1, BRK_SHARE=0.30, BRK_CR=[0,0,6,18], BRK_CRACK=1, BRK_SPLASH=1, BRK_THRU=1;
+const BRK_DEF={
+  '2B':{c:[64,58],core:[64,70,22,16],col:[60,235,255]},
+  '2C':{c:[62,74],core:[62,68,13,25],col:[60,235,255]},
+  '3A':{c:[64,62],core:[64,64,12,38],col:[190,255,40]},
+  '3B':{c:[64,60],core:[64,58,19,23],col:[255,170,40]},
+  '3C':{c:[64,62],core:[64,62,10,50],col:[255,190,60]},
+  '3D':{c:[64,68],core:[64,70,23,27],col:[255,190,40]} };
+const BRK_MAP={};
+function brkOf(e){
+  if(!BRK_ON||!e.look) return null;
+  const k=e.t+e.look; if(!BRK_DEF[k]) return null;
+  return BRK_MAP[k]||(BRK_MAP[k]=brkBuild(BRK_DEF[k],e.t*131+e.look.charCodeAt(0)*17));
+}
+function brkBuild(D,seed){
+  const N=SPR, r=mulberry32(seed), m=new Uint16Array(N*N), zig=[[],[]];
+  for(const z of zig){ for(let i=0;i<=N/6+1;i++) z.push((i&1?1:-1)*(1.2+r()*3.6)); }
+  const zz=(z,p)=>{ const f=p/6, i=f|0; return z[i]+(z[i+1]-z[i])*(f-i); };
+  const an=[]; for(let i=0;i<18;i++) an.push(0.86+r()*0.30); an.push(an[0]);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const q=(x<D.c[0]+zz(zig[0],y)?0:1)+(y<D.c[1]+zz(zig[1],x)?0:2);
+    const dx=(x-D.core[0])/D.core[2], dy=(y-D.core[1])/D.core[3], a=(Math.atan2(dy,dx)/TAU+0.5)*18, i=Math.min(17,a|0);
+    m[y*N+x]=q|(Math.hypot(dx,dy)<an[i]+(an[i+1]-an[i])*(a-i)?0:4);
+  }
+  /* the wet edge: up to ~4 texels round each piece, longer where paint runs down from it */
+  const wob=new Float32Array(N*N); for(let i=0;i<wob.length;i++) wob[i]=r();
+  for(let q=0;q<4;q++){
+    const d=new Float32Array(N*N).fill(99), P=i=>(m[i]&7)===(q|4);
+    for(let i=0;i<d.length;i++) if(P(i)) d[i]=0;
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const i=y*N+x; if(x) d[i]=Math.min(d[i],d[i-1]+1); if(y) d[i]=Math.min(d[i],d[i-N]+1); if(x&&y) d[i]=Math.min(d[i],d[i-N-1]+1.4); }
+    for(let y=N-1;y>=0;y--) for(let x=N-1;x>=0;x--){ const i=y*N+x; if(x<N-1) d[i]=Math.min(d[i],d[i+1]+1); if(y<N-1) d[i]=Math.min(d[i],d[i+N]+1); if(x<N-1&&y<N-1) d[i]=Math.min(d[i],d[i+N+1]+1.4); }
+    for(let i=0;i<d.length;i++) if(d[i]>0){ if(d[i]<=1.5) m[i]|=1<<(8+q); if(d[i]<=2.4+1.9*wob[(i/3|0)*3]) m[i]|=1<<(4+q); }
+    for(let x=0;x<N;x++){ if(wob[(x>>1)*7]<0.55) continue; const L=4+wob[(x>>1)*7+1]*11;
+      for(let y=1;y<N;y++) if(!P(y*N+x)&&P((y-1)*N+x)) for(let k=0;k<L&&y+k<N&&!P((y+k)*N+x);k++) m[(y+k)*N+x]|=1<<(4+q); }
+  }
+  /* where each piece's middle is, and how far it reaches: the flying piece turns round it */
+  const c=[]; for(let q=0;q<4;q++) c.push(null);
+  return {m:m,c:c,col:D.col};
+}
+function brkPiece(B,spr,q){                /* measured on the drawn texels, once */
+  if(B.c[q]) return B.c[q];
+  let sx=0,sy=0,n=0,R=0; const N=SPR;
+  for(let i=0;i<N*N;i++) if((B.m[i]&7)===(q|4)&&(spr[i]>>>24)>=60){ sx+=i%N; sy+=(i/N)|0; n++; }
+  if(!n) return B.c[q]={x:64,y:64,r:1,n:0};
+  sx/=n; sy/=n;
+  for(let i=0;i<N*N;i++) if((B.m[i]&7)===(q|4)&&(spr[i]>>>24)>=60) R=Math.max(R,Math.hypot(i%N-sx,((i/N)|0)-sy));
+  return B.c[q]={x:sx,y:sy,r:R+1,n:n};
+}
+/* the texel a shot passes: d = how far right of the enemy's middle, z = its height there (enemyHitAt's own numbers) */
+function brkTexel(e,T,d,z){
+  const sc=T.sc*(e.grow>0?e.grow:1), top=e.lz+sc-Math.sin(G.t*4.5+e.seed)*sc*0.045;
+  return clamp(((top-z)/sc*SPR)|0,0,SPR-1)*SPR+clamp(((0.5+d/sc)*SPR)|0,0,SPR-1);
+}
+/* the "shots pass where a quarter is gone" rule (BRK_THRU = 1): true = this shot flies through */
+function brkGone(e,T,d,z){ if(!BRK_THRU||!e.brk) return false; const B=brkOf(e); if(!B) return false;
+  const v=B.m[brkTexel(e,T,d,z)]; return !!((v&4)&&(e.brk>>(v&3)&1)); }
+function brkNote(e,amt,d,z){ const B=brkOf(e); if(!B) return; if(!e.qd) e.qd=[0,0,0,0];
+  e.qd[B.m[brkTexel(e,ETYPE[e.t],d,z)]&3]+=amt; }
+/* a bucket has no hit point: its damage goes to the quarter nearest to where it burst, as you see it */
+function brkNoteBlast(e,amt,x,y,z){ if(!BRK_SPLASH) return;
+  const dx=e.x-G.px, dy=e.y-G.py, l=Math.hypot(dx,dy)||1; brkNote(e,amt,(x-e.x)*(-dy/l)+(y-e.y)*(dx/l),z); }
+function brkCheck(e){
+  if(!e.qd||e.hp<=0) return; const need=BRK_SHARE*e.maxhp; let ck=0;
+  for(let q=0;q<4;q++){ if((e.brk>>q)&1) continue; if(e.qd[q]>=need) brkPop(e,q); else if(BRK_CRACK&&e.qd[q]>=need*0.5) ck|=1<<q; }
+  e.crk=ck;
+}
+const CHUNKS=[], brkRnd=mulberry32(6606);   /* its own random stream: seeded tests keep theirs */
+function brkPop(e,q){
+  const B=brkOf(e), T=ETYPE[e.t], sc=T.sc; e.brk=(e.brk|0)|(1<<q);
+  const cr=Math.round(BRK_CR[e.t]*(e.crm||1)*G.crMul);
+  if(cr){ G.credits+=cr; G.waveCredits+=cr; if(G.inGal) G.galCredits+=cr; }   /* the scene's own tally: no-hit bonus, taken back by a knockout */
+  const spr=enemySpr(e,T), P=brkPiece(B,SPRITES[e.spr],q), l=Math.hypot(e.x-G.px,e.y-G.py)||1, fx=(e.x-G.px)/l, fy=(e.y-G.py)/l;
+  const s=(P.x/SPR-0.5)*sc, z=e.lz+sc*(1-P.y/SPR), out=(s<0?-1:1)*(1.3+brkRnd()*0.8);
+  CHUNKS.push({x:e.x-fy*s-fx*0.12,y:e.y+fx*s-fy*0.12,z:z,vx:-fy*out-fx*0.9,vy:fx*out-fy*0.9,vz:(q<2?2.5:1.7)+brkRnd()*0.7,a:0,va:(s<0?-1:1)*(5+brkRnd()*5),
+    spr:spr,B:B,q:q,sc:sc,P:P,t:0});
+  if(CHUNKS.length>10) CHUNKS.shift();
+  for(let k=0;k<(fxLite?8:18);k++) burst(e.x-fy*s,e.y+fx*s,z+(brkRnd()-0.5)*0.3,k%3?B.col:T.col,1,-fy*(s<0?-0.8:0.8)-fx*0.4,fx*(s<0?-0.8:0.8)-fy*0.4);
+  if(cr) galFloat(e.x-fy*s,e.y+fx*s,z+0.25,'<span class="c">+'+cr+' '+T_CR()+'</span>');
+  G.shake=Math.max(G.shake,0.32); A.sfx('hitWall',0); A.noise(0.16,2600,500,0.22,1.4); G.hudDirty=true;
+}
+const T_CR=()=>T('CR');
+function brkStep(dt){
+  for(let i=CHUNKS.length-1;i>=0;i--){ const c=CHUNKS[i]; c.t+=dt; c.vz-=7.5*dt; c.z+=c.vz*dt; c.a+=c.va*dt;
+    const nx=c.x+c.vx*dt, ny=c.y+c.vy*dt; if(!isSolid(nx,c.y)) c.x=nx; else c.vx=0; if(!isSolid(c.x,ny)) c.y=ny; else c.vy=0;
+    if(c.z<=0.14&&c.vz<0){ CHUNKS.splice(i,1);
+      addFloorSplat(c.x,c.y,c.B.col,splatR(0.24,0.16),brkRnd()*1e9,true);
+      for(let k=0;k<(fxLite?4:9);k++) burst(c.x,c.y,0.10,c.B.col,1,(brkRnd()-0.5)*1.4,(brkRnd()-0.5)*1.4); } }
+}
+function brkDraw(c,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
+  const sx=c.x-px, sy=c.y-py, trX=invDet*(dirY*sx-dirX*sy), trY=invDet*(-planeY*sx+planeX*sy); if(trY<=0.2) return;
+  const k=(H*c.sc)/trY/SPR, X=(W*0.5)*(1+trX/trY), Y=horizon+(H*EYE_Z)/trY-(H*c.z)/trY, R=c.P.r*k;
+  const x0=Math.max(0,(X-R)|0), x1=Math.min(W,((X+R)|0)+1), y0=Math.max(0,(Y-R)|0), y1=Math.min(H,((Y+R)|0)+1);
+  const ca=Math.cos(c.a)/k, sa=Math.sin(c.a)/k, m=c.B.m, want=c.q|4, g=c.B.col, spr=c.spr;
+  let fog=1-clamp((trY-FOG_START)/(FOGE-FOG_START),0,1); fog=Math.min(1,Math.max(fog*fog*0.94+0.10,0.55));
+  const hot=clamp(1-c.t*3.5,0,1)*0.7;
+  for(let x=x0;x<x1;x++){ if(trY>=zbuf[x]) continue; const dx=x-X;
+    for(let y=y0;y<y1;y++){ const dy=y-Y, tx=(c.P.x+ca*dx+sa*dy)|0, ty=(c.P.y-sa*dx+ca*dy)|0; if(tx<0||ty<0||tx>=SPR||ty>=SPR) continue;
+      const i=ty*SPR+tx; if((m[i]&7)!==want) continue; const v=spr[i]; if((v>>>24)<90) continue;
+      let r=v&255, gg=(v>>>8)&255, b=(v>>>16)&255; if(hot){ r+=(g[0]-r)*hot; gg+=(g[1]-gg)*hot; b+=(g[2]-b)*hot; }
+      buf[y*W+x]=(0xFF000000|((b*fog+FOGB*(1-fog))<<16)|((gg*fog+FOGG*(1-fog))<<8)|(r*fog+FOGR*(1-fog)))>>>0; } }
+}
+/* everything the first broken enemy needs, made while loading */
+function brkWarm(){ try{ for(const i in LOOK_FR) for(const px of LOOK_FR[i]) sprSpan(px);
+  for(const k in BRK_DEF){ const t=+k[0], o=(LOOK_SPR[t]||[]).find(L=>L.k===k[1]), B=brkOf({t:t,look:k[1]}); if(o&&B) for(let q=0;q<4;q++) brkPiece(B,SPRITES[o.spr],q); } }catch(err){} }
+
 (function boot(){
   const bar=document.getElementById('lbar');
   const step=p=>{ bar.style.width=p+'%'; };
@@ -15137,6 +15284,7 @@ applyStaticText();
           SPRITES.push(sprWarden());                    // 10: the Breach Warden
           BOLT_SPR=SPRITES.push(sprBolt())-1;            // 11: the Gallery's bolt
           buildLooks();                                  // _57: 12..24, the enemy looks
+          buildIdle(); brkWarm();                        // _66: 3 more frames per look, the six break maps
           GAL_PTEX=buildGalPropTex();                    // _23: Gallery props
           step(95); },
     ()=>{ HEART=[]; for(let i=0;i<8;i++) HEART.push(sprHeart(i,8));
