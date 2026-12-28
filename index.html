@@ -709,7 +709,6 @@
   #stick::before{content:'';position:absolute;left:50%;top:-34px;width:26px;height:22px;transform:translateX(-50%);opacity:.6;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M4 11 13 3l9 8M4 20l9-8 9 8' fill='none' stroke='%233ef0ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;}
   #stick.run{border-color:#3ef0ff;box-shadow:0 0 16px rgba(62,240,255,.55);} #stick.run::before{opacity:1;}
-  #stick.lock{border-color:rgba(255,177,74,.75);} #stick.lock::before{opacity:.15;}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
     transform:translate(-50%,-50%);background:rgba(0,240,255,.3);
     border:2px solid rgba(0,240,255,.8);box-shadow:0 0 20px rgba(0,240,255,.5);}
@@ -831,6 +830,9 @@
     text-shadow:0 0 2px #1a0010,0 0 3px #1a0010,0 2px 1px #1a0010,0 0 14px rgba(255,60,190,.95);}
   #galFloats i .c{color:#ffe628;text-shadow:0 0 2px #1a1000,0 0 3px #1a1000,0 2px 1px #1a1000,0 0 14px rgba(255,220,40,.9);}
   #galFloats i span+span{margin-left:.45em;}
+  #galFloats i .ls{display:block;text-align:center;line-height:1;font:italic 800 1.25em/1 'NPS',sans-serif;color:#fff;letter-spacing:.06em;
+    text-shadow:0 0 2px #001018,0 0 3px #001018,0 2px 1px #001018,0 0 16px rgba(62,240,255,1);}
+  #galFloats i .ls+span{display:block;text-align:center;line-height:1.15;}
   #safefx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8;
     box-shadow:inset 0 0 0 3px rgba(62,240,255,.9),inset 0 0 90px rgba(62,240,255,.5);}
   /* _51: the free-card screen reuses the shop's card style */
@@ -1470,15 +1472,24 @@
   #hud #botL{left:calc(12 * var(--hp) + env(safe-area-inset-left));bottom:calc(14 * var(--hp) + env(safe-area-inset-bottom));width:calc(214 * var(--hp));height:calc(34 * var(--hp));}
   #hud #botL .atab{background:#ff2d95;}
   /* _64: the sprint bar. Same 10 columns, widths and gaps as the health cells right under it, flush with the plate's right edge;
-     it only shows while you sprint or recover. Cyan = running / recovering, amber = ran out (locked until it is empty again). */
+     it only shows while you sprint or recover. Cyan always (_67: the amber lock is gone). */
   #hud #sprBar{position:absolute;left:calc(42 * var(--hp));width:calc(100% - 42 * var(--hp));top:calc(-13 * var(--hp));height:calc(11 * var(--hp));box-sizing:content-box;
     background:#110e19;border:calc(2 * var(--hp)) solid #050408;border-bottom:0;border-left:0;border-radius:calc(3 * var(--hp)) calc(3 * var(--hp)) 0 0;
     box-shadow:inset calc(2 * var(--hp)) 0 0 #050408,calc(3 * var(--hp)) 0 0 #000;opacity:0;transition:opacity .22s;}
   #hud #sprBar.on{opacity:1;}
   #hud #sprBar i{position:absolute;top:calc(3 * var(--hp));width:calc(14 * var(--hp));height:calc(6 * var(--hp));background:rgba(62,240,255,.12);box-shadow:inset 0 0 0 calc(1 * var(--hp)) rgba(62,240,255,.27);}
   #hud #sprBar i.on{background:#3ef0ff;box-shadow:inset 0 calc(-1.5 * var(--hp)) 0 rgba(0,0,0,.28),0 0 calc(5 * var(--hp)) rgba(62,240,255,.6);}
-  #hud #sprBar.lock i{background:rgba(255,177,74,.12);box-shadow:inset 0 0 0 calc(1 * var(--hp)) rgba(255,177,74,.27);}
-  #hud #sprBar.lock i.on{background:#ffb14a;box-shadow:inset 0 calc(-1.5 * var(--hp)) 0 rgba(0,0,0,.28),0 0 calc(5 * var(--hp)) rgba(255,177,74,.6);}
+  #hud #sprBar.full i.on{opacity:.55;}   /* _67: a full bar rests 1.5 s: same cyan, a little dimmer */
+  /* _67: the shield bar */
+  #hud #puBars{position:absolute;left:50%;bottom:calc(64 * var(--hp) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;gap:calc(4 * var(--hp));pointer-events:none;}
+  #hud #puName{position:absolute;left:50%;bottom:calc(100% + 5 * var(--hp));transform:translateX(-50%);white-space:nowrap;font:italic 800 calc(15 * var(--hp))/1 'NPS',sans-serif;letter-spacing:.05em;text-shadow:0 0 3px #000,0 2px 2px #000;opacity:0;transition:opacity .2s;} #hud #puName.on{opacity:1;}
+  #hud .pub{display:none;align-items:center;gap:calc(5 * var(--hp));opacity:.92;} #hud .pub.on{display:flex;} #hud #slowBar span i{background:#ffc21f;} #hud #slowBar svg{fill:none;filter:drop-shadow(0 0 calc(3 * var(--hp)) rgba(255,194,31,.7));}
+  #slowFx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8;transition:opacity .35s;} #slowFx.on{opacity:1;}
+  #slowFx{background:radial-gradient(ellipse at center,rgba(90,70,255,0) 46%,rgba(70,50,230,.34) 82%,rgba(40,20,160,.62));}
+  @media (pointer:coarse){#hud #puBars{bottom:calc(16 * var(--hp) + env(safe-area-inset-bottom));}}   /* a computer has the BREACH plate down there */
+  #hud .pub svg{width:calc(17 * var(--hp));height:calc(18.5 * var(--hp));filter:drop-shadow(0 0 calc(3 * var(--hp)) rgba(62,240,255,.7));}
+  #hud .pub span{display:block;width:calc(96 * var(--hp));height:calc(8 * var(--hp));box-sizing:border-box;background:#110e19;border:calc(2 * var(--hp)) solid #050408;border-radius:calc(2 * var(--hp));overflow:hidden;}
+  #hud .pub span i{display:block;height:100%;background:#3ef0ff;transform-origin:0 50%;}
   #hud #botL #hpNum{position:absolute;left:calc(9 * var(--hp));top:calc(50% + 1.5 * var(--hp));transform:translateY(-50%);color:#ff2d95;filter:drop-shadow(0 0 calc(3.9 * var(--hp)) rgba(255,45,149,.6));}
   #hud #hpCells{position:absolute;left:calc(50 * var(--hp));top:calc(7 * var(--hp));display:flex;gap:calc(2 * var(--hp));}
   #hud #hpCells i{display:block;width:calc(14 * var(--hp));height:calc(16 * var(--hp));background:rgba(255,45,149,.12);box-shadow:inset 0 0 0 calc(1 * var(--hp)) rgba(255,45,149,.27);}
@@ -1595,7 +1606,7 @@
   <div id="crt"></div>
   <div id="vig"></div>
   <div id="dmgv"></div>
-  <div id="safefx"></div>
+  <div id="safefx"></div><div id="slowFx"></div>
   <div id="galFloats"></div>
   <div id="slickfx"><i class="l"></i><i class="r"></i></div>
   <div id="perfHud" aria-hidden="true"></div>
@@ -1649,6 +1660,7 @@
       <div class="gp c" id="galPillC"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M6 24l9-10-9-10M17 24l9-10-9-10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span></span></div>
     </div>
     <div id="galHintC"><div class="ghBox"><div class="ghRow"><svg viewBox="0 0 46 50" aria-hidden="true"><path d="M23 3l18 7v13c0 12-8 20-18 24C13 43 5 35 5 23V10z" fill="rgba(62,240,255,.34)" stroke="#3ef0ff" stroke-width="3.2"/></svg><span class="kcap wide">SHIFT</span></div><b class="ghTx" data-t="GAL_COVL">COVER</b></div></div>
+    <div id="puBars" aria-hidden="true"><b id="puName"></b><div id="slowBar" class="pub"><svg viewBox="0 0 46 50"><path d="M12 7C12 18 21 20 21 25C21 30 12 32 12 43H34C34 32 25 30 25 25C25 20 34 18 34 7Z" fill="rgba(255,194,31,.24)" stroke="#ffc21f" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 40c1-5 4-7 6-7s5 2 6 7z" fill="#ffc21f"/><path d="M7 6h32M7 44h32" stroke="#ffc21f" stroke-width="5" stroke-linecap="round"/></svg><span><i></i></span></div><div id="safeBar" class="pub"><svg viewBox="0 0 46 50"><path d="M23 3l18 7v13c0 12-8 20-18 24C13 43 5 35 5 23V10z" fill="rgba(62,240,255,.34)" stroke="#3ef0ff" stroke-width="4"/></svg><span><i></i></span></div></div>
     <div id="xhair"><i></i><i></i><i></i><i></i></div>
     <div id="gunPop"></div>
   </div>
@@ -1987,7 +1999,7 @@ en:{
   ARMORY:'ARMORY', UPGRADES:'UPGRADES', NEXT_WAVE:'NEXT WAVE',
   DEPLOY_HINT:'SPACE / TAP TO DEPLOY', SH_STOCK:'STOCK DEPLETED',
   SH_REROLL:'RE-ROLL', SH_ROLL_Y:'pull one more option onto the shelf',
-  SH_ROLL_N:'nothing left in stock', CR:'CR',
+  SH_ROLL_N:'nothing left in stock', CR:'CR', LS_0:'LONG SHOT', LS_1:'FAR OUT!', LS_2:'NO WAY!',
   SH_SVC:'SERVICE', SH_SOLD:'BOUGHT', SH_DEPLOY:'DEPLOY', SH_H_SW:'SWIPE FOR MORE  ·  TAP TO BUY', SH_H_TAP:'TAP TO BUY',
   SH_H_CLK:'CLICK TO BUY  ·  SPACE TO DEPLOY',
   DEAD_SUB:'THE PAINT DRIED ON WAVE %w', DEAD_NB:'NEW BEST  ·  WAVE %w', DEAD_PB:'PERSONAL BEST  ·  WAVE %b',
@@ -2070,6 +2082,7 @@ TH_DOCK:'LOADING DOCK', TH_ARCADE:'NEON ARCADE', TH_SERVER:'SERVER ROOM', TH_SLI
   TO_GSUB:'%n SECONDS · RUN THEM OFF', TO_BACK:'BACK TO THE PAINT',
   TO_HEAL:'+%n INTEGRITY', TO_HEART:'RAINBOW HEART',
   TO_CR45:'+45 CR', TO_FULL:'INTEGRITY ALREADY FULL',
+  PU_SH:'SHIELD', PU_SM:'SLOW MOTION',   /* _68 */
   TO_GHI:'DRAGONFLY HEART', TO_GHH:'BERRY HEART', TO_CRN:'+%n CR',   /* _50 */
   TO_WAVE:'WAVE %n', TO_HOST:'%n HOSTILES',
   TO_CLEAR:'WAVE CLEAR', TO_BONUS:'+%n CR BONUS',
@@ -2140,7 +2153,7 @@ es:{
   ARMORY:'ARMERÍA', UPGRADES:'MEJORAS', NEXT_WAVE:'SIGUIENTE OLEADA',
   DEPLOY_HINT:'ESPACIO / TOCA PARA DESPLEGAR', SH_STOCK:'SIN EXISTENCIAS',
   SH_REROLL:'OTRA CARTA', SH_ROLL_Y:'saca otra opción al estante',
-  SH_ROLL_N:'no queda nada en el estante', CR:'CR',
+  SH_ROLL_N:'no queda nada en el estante', CR:'CR', LS_0:'TIRO LARGO', LS_1:'¡QUÉ LEJOS!', LS_2:'¡NO PUEDE SER!',
   SH_SVC:'SERVICIO', SH_SOLD:'COMPRADO', SH_DEPLOY:'DESPLEGAR', SH_H_SW:'DESLIZA PARA VER MÁS  ·  TOCA PARA COMPRAR', SH_H_TAP:'TOCA PARA COMPRAR',
   SH_H_CLK:'CLIC PARA COMPRAR  ·  ESPACIO PARA DESPLEGAR',
   DEAD_SUB:'LA PINTURA SE SECÓ EN LA OLEADA %w', DEAD_NB:'NUEVO RÉCORD  ·  OLEADA %w', DEAD_PB:'RÉCORD  ·  OLEADA %b',
@@ -2216,6 +2229,7 @@ TH_DOCK:'MUELLE DE CARGA', TH_ARCADE:'ARCADE NEÓN', TH_SERVER:'SALA DE SERVIDOR
   TO_GSUB:'%n SEGUNDOS · SÁCALOS DE AQUÍ', TO_BACK:'DE VUELTA A LA PINTURA',
   TO_HEAL:'+%n INTEGRIDAD', TO_HEART:'CORAZÓN ARCOÍRIS',
   TO_CR45:'+45 CR', TO_FULL:'INTEGRIDAD YA COMPLETA',
+  PU_SH:'ESCUDO', PU_SM:'CÁMARA LENTA',   /* _68 */
   TO_GHI:'CORAZÓN DE LIBÉLULA', TO_GHH:'CORAZÓN DE MORA', TO_CRN:'+%n CR',   /* _50 */
   TO_WAVE:'OLEADA %n', TO_HOST:'%n HOSTILES',
   TO_CLEAR:'OLEADA SUPERADA', TO_BONUS:'+%n CR DE BONO',
@@ -5513,7 +5527,7 @@ function pfShow(ts){
    GPU, GC, the audio thread's neighbours). Kept for the last 5 runs in
    localStorage, so it survives a crash or a reload. PAUSE -> FPS REPORT
    shows it with a COPY button. Nothing here runs while the meter is off. */
-const BUILD='_66';
+const BUILD='_68';
 /* _34: STANDING RULE (Carlos) -- the main menu shows the build, top-right, from BUILD */
 try{ const vt=document.getElementById('verTag'); if(vt) vt.textContent='v'+BUILD.slice(1); }catch(e){}
 const BB={runs:[], cur:null, curG:null, lastTs:0, dirty:false, saveT:0,
@@ -6903,6 +6917,7 @@ const A={
   /* _50: the Grove hearts -- exempt from ok() like the chirp and the laugh: picking up health is never dropped */
   /* _51: Gallery special kills -- exempt from ok(): a skill kill is never silent. Starts 40 ms after the kill thud. */
   galk(t){ if(!this.on||!sfxOn()) return; try{ GALK_FX(this.ctx,this.sfxGain,this.ctx.currentTime+0.04,t,GALK_PICK[t],this.noiseBuf); }catch(e){} },
+  power(ev){ if(!this.on||!sfxOn()) return; try{ const d=PU_FX(this.ctx,this.sfxGain,this.ctx.currentTime+0.01,ev,this.noiseBuf); if(!(ev&1)) NM.duck(0.45,Math.min(0.7,d)); }catch(e){} },   /* _68 */
   gheart(ins){ if(!this.on||!sfxOn()) return; try{ GHEART_FX(this.ctx,this.sfxGain,this.ctx.currentTime+0.01,ins,this.noiseBuf); }catch(e){} },
   /* closing-time klaxon: a falling two-tone, three times, unmistakably an exit cue */
   /* _22: the Gallery's threat chirp. The klaxon below used to fire on EVERY
@@ -7103,7 +7118,7 @@ function newGame(){
     /* _59: the new guns. ads 0..1 (eased), adsOn = the phone AIM toggle, adsHold = right mouse held, zoom = 1 + 0.22 x ads,
        fireT = seconds since the last shot, shots per gun (drum turns), xbl = cannon crosshair spread, hitT = hit marker,
        sway = the gun lagging the look, skin = SERVICE skins bought this run */
-    ads:0, adsOn:false, adsHold:false, zoom:1, spr:0, sprLock:false, sprOn:false, sprHold:0, run:0,   /* _64: sprint */ fireT:9, shots:[0,0,0], xbl:0, hitT:9, sway:[0,0], swayT:[0,0], skin:{}
+    ads:0, adsOn:false, adsHold:false, zoom:1, slowMo:0, gt:0, spr:0, sprLock:false, sprBlk:0, sprOn:false, sprHold:0, run:0,   /* _64: sprint */ fireT:9, shots:[0,0,0], xbl:0, hitT:9, sway:[0,0], swayT:[0,0], skin:{}
   };
   RSTATE[0].br=G.breaches; RSTATE[1].br=[]; RSTATE[2].br=[];
   updHud(); setAds(false);
@@ -7126,7 +7141,12 @@ const magVertQ=matchMedia('(pointer:coarse) and (max-height:560px)');
    to the full boost at SPR_CONE2), so turning round and running is worth it. Wet paint and sprint do not multiply: together they
    top out at SPR_WET x walking. Walking itself is 20 % slower than _63 (G.speed 3.5 -> 2.8): sprint 5.25 u/s, on paint 6.5.
    Console: these are lets. */
-let SPR_SECS=5, SPR_REST=7, SPR_MUL=1.875, SPR_WET=2.3125, SPR_FIRE=0.30, SPR_BACK=0.5, SPR_CONE=40, SPR_CONE2=80;
+let SPR_SECS=5, SPR_REST=7, SPR_MUL=1.875, SPR_WET=2.3125, SPR_FIRE=0.30, SPR_BACK=0.25 /* _67 (Carlos): 35 % slower than forward; was 0.5 = 23 % slower */, SPR_CONE=40, SPR_CONE2=80;
+/* _67 (Carlos): no more "locked until zero" and no amber bar. A FULL bar stops the sprint for SPR_FULL s, then it runs down, and as soon as one
+   box is empty (SPR_MIN of the bar) you can sprint again. G.sprLock = the bar was filled and no box is free yet, G.sprBlk = the pause left. */
+let SPR_FULL=1.5, SPR_MIN=0.1;
+/* _68 (Carlos): a reload takes SPR_REL off the sprint's speed while it runs (eased, G.relK 0-1); never slower than walking, and walking is not touched */
+let SPR_REL=0.30;
 let tRun=false;
 addEventListener('blur',()=>{ keys['ShiftLeft']=keys['ShiftRight']=false; });
 /* the share of the boost for a move (fwd, str): 1 ahead and sideways, SPR_BACK straight back */
@@ -7140,8 +7160,9 @@ function stepSprint(dt,len){
   const want=G.mode==='play'&&!G.inGal&&(keys['ShiftLeft']||keys['ShiftRight']||tRun)&&len>0.3
             &&!G.adsHold&&!(touchMode&&G.adsOn);   /* a held right button, or AIM on the phone, keeps aiming */
   G.sprOn=!!(want&&!G.sprLock&&G.sprHold<=0);
-  if(G.sprOn){ if(G.adsOn) setAds(false); G.spr=Math.min(1,G.spr+dt/SPR_SECS); if(G.spr>=1) G.sprLock=true; }
-  else { G.spr=Math.max(0,G.spr-dt/SPR_REST); if(G.spr<=0) G.sprLock=false; }
+  if(G.sprOn){ if(G.adsOn) setAds(false); G.spr=Math.min(1,G.spr+dt/SPR_SECS); if(G.spr>=1){ G.sprLock=true; G.sprBlk=SPR_FULL; } }
+  else if(G.sprBlk>0) G.sprBlk-=dt;
+  else { G.spr=Math.max(0,G.spr-dt/SPR_REST); if(G.spr<=1-SPR_MIN) G.sprLock=false; }
   G.run=clamp(G.run+(G.sprOn?dt/0.20:-dt/(shoot?0.08:0.16)),0,1);
 }
 /* ---------- look sensitivity ---------- */
@@ -7726,7 +7747,7 @@ function drawEnemy(it,W,H,horizon,px,py,dirX,dirY,planeX,planeY,invDet){
   if(cx0>=cx1||cy0>=cy1) return;
   const spr=enemySpr(e,T);   /* _57: its own look, _66: in 4 frames */
   const B65=(e.brk||e.crk)?brkOf(e):null, bm=B65&&B65.m, bk=e.brk|0, bc=e.crk|0;
-  let fog=1-clamp((trY-FOG_START)/(FOGE-FOG_START),0,1);
+  let fog=1-clamp((trY-FOG_START)/(FOGE+LS_FOG*G.ads-FOG_START),0,1);   /* _67 */
   fog=Math.min(1,fog*fog*0.94+0.10);   /* _57: was up to 1.04 -> close enemies' colours wrapped (green DRIFTER body, cyan->yellow ZIPPER outline) */
   const fl=e.flash>0?clamp(e.flash*3.4,0,1):0;
   const fi=(fog*256)|0, ifi=256-fi;
@@ -8093,10 +8114,12 @@ function render(){
     rctx.drawImage(bloomCv,0,0,RW,RH);
     rctx.globalAlpha=1; rctx.globalCompositeOperation='source-over';
     vctx.imageSmoothingEnabled=false;
-    vctx.drawImage(rcv,zx,zy,zw,zh);
+    if(G.slowMo>0&&G.mode==='play') vctx.globalAlpha=PU_TRAIL;   /* _68 */
+    vctx.drawImage(rcv,zx,zy,zw,zh); vctx.globalAlpha=1;
   } else {
   vctx.imageSmoothingEnabled=false;
-  vctx.drawImage(rcv,zx,zy,zw,zh);
+  if(G.slowMo>0&&G.mode==='play') vctx.globalAlpha=PU_TRAIL;
+  vctx.drawImage(rcv,zx,zy,zw,zh); vctx.globalAlpha=1;
   bloomCtx.imageSmoothingEnabled=true;
   bloomCtx.clearRect(0,0,bloomCv.width,bloomCv.height);
   bloomCtx.drawImage(rcv,0,0,bloomCv.width,bloomCv.height);
@@ -8530,7 +8553,7 @@ function cannonA(){
       for(let i=0;i<3;i++){ const a0=st.t*(0.9+i*0.45)+i*2.1, x0=c[0]+Math.cos(a0)*r*0.6, y0=c[1]+Math.sin(a0)*r, x1=c[0]-Math.cos(a0)*r*0.6, y1=c[1]-Math.sin(a0)*r;
         ctx.strokeStyle='rgba(120,235,255,'+(0.25+0.4*st.kick)+')'; ctx.lineWidth=Math.max(1,r*0.16); bolt(ctx,x0,y0,x1,y1,6,r*0.15+st.kick*r*0.3,st.t+i);
         ctx.strokeStyle='rgba(255,255,255,'+(0.35+0.5*st.kick)+')'; ctx.lineWidth=Math.max(0.6,r*0.05); bolt(ctx,x0,y0,x1,y1,6,r*0.15+st.kick*r*0.3,st.t+i); }
-      if(G.facing(v,[0,15.6,-1],[0,0,-1])){ const d=G.proj(v,[0,15.6,-1.0]); glowDot(ctx,d[0],d[1],Math.max(3,srad(v,[0,15.6,-1],0.32))*4,'255,45,149',0.9); }
+      if(G.facing(v,[0,15.6,-1],[0,0,-1])){ const d=G.proj(v,[0,15.6,-1.0]); glowDot(ctx,d[0],d[1],Math.max(3,srad(v,[0,15.6,-1],0.32))*LS_DOT,'255,45,149',0.9); }
       ctx.restore(); }},BASE,{hip:{x:20,y:-21,z:58,roll:-0.12}}); }   /* _61: roll -0.06 -> -0.12, the left flank turns to the camera */
 
 /* =====================================================================================
@@ -8576,7 +8599,7 @@ function cannonB(){
   parts.push(decalPart([-3.62,AX-1.0,22],[0,0,-1],[0,1,0],[-1,0,0],'AIRBRUSH · AB-9',1.7,'rgba(30,20,50,.85)',2));
   return Object.assign({id:'cannonB',gun:'cannon',parts,mats:mats(),muzzle:[0,AX,45.5],sight:[0,AX+12.8,-0.9],adsZ:22,
     grip:[0,-4,-4],kick:{z:2.2,rot:0.07,roll:0.015},flash:'mag',
-    post(ctx,st,v){ if(G.facing(v,[0,AX+12.8,-0.9],[0,0,-1])){ const d=G.proj(v,[0,AX+12.8,-0.3]); ctx.save(); ctx.globalCompositeOperation='lighter'; glowDot(ctx,d[0],d[1],Math.max(3,srad(v,[0,AX+12.8,-0.3],0.3))*4,'255,45,149',0.9); ctx.restore(); } }},BASE); }
+    post(ctx,st,v){ if(G.facing(v,[0,AX+12.8,-0.9],[0,0,-1])){ const d=G.proj(v,[0,AX+12.8,-0.3]); ctx.save(); ctx.globalCompositeOperation='lighter'; glowDot(ctx,d[0],d[1],Math.max(3,srad(v,[0,AX+12.8,-0.3],0.3))*LS_DOT,'255,45,149',0.9); ctx.restore(); } }},BASE); }
 
 /* =====================================================================================
    SPLATTER GUN B — SLAM PUMP: pump action with a drum. The drum's face shows every shell
@@ -8949,7 +8972,7 @@ function gunDefId(){ const id=wpn().id, sk=G.skin||{};
 function gunDef(id){ return GUN_DEFS[id]||(GUN_DEFS[id]=GUN3.MODELS[id]()); }
 const GST={t:0,ammo:0,mag:1,kick:0,reload:-1,fireT:9,heat:0,shots:0,swap:1,ads:0,bob:0,run:0,sway:[0,0]};
 function gunState(){ const i=G.curW, S=GST;
-  S.t=G.t; S.ammo=G.ammo[i]; S.mag=wMag(); S.kick=G.kick; S.reload=G.reloading>0?clamp(1-G.reloading/wReload(),0,1):-1;
+  S.t=G.gt||0; S.ammo=G.ammo[i]; S.mag=wMag(); S.kick=G.kick; S.reload=G.reloading>0?clamp(1-G.reloading/wReload(),0,1):-1;
   S.fireT=G.fireT; S.shots=G.shots[i]; S.swap=G.swap>0?clamp(1-G.swap/0.26,0,1):1; S.ads=G.ads; S.bob=G.bobAmt; S.run=G.run; S.sway=G.sway; return S; }
 let gunBloom=null, gun3Fail=0, gunWarmed=false;
 function drawGun(dw,dh){
@@ -9427,7 +9450,9 @@ function fire(){
   const hitTally=new Map();       // enemy -> total damage, so a 9-pellet hit is one impact
   for(let p=0;p<w.pellets;p++) firePellet(w,dmgEach,batch,hitTally,p);
   batch.forEach(d=>commit(d));
+  lsAimed=G.ads>=LS_AIM;   /* _67 */
   hitTally.forEach((amt,e)=>{ if(G.alive.indexOf(e)>=0) { damageEnemy(e,amt,Math.cos(G.ang),Math.sin(G.ang)); brkCheck(e); } });
+  lsAimed=false;
   if(hitTally.size) G.hitT=0;   /* _59: hit marker on the crosshair */
   if(hitTally.has('vc')) vcHit();   /* _37 */
 }
@@ -9439,7 +9464,7 @@ function launchBucket(w){
   G.rockets.push({
     x:G.px+Math.cos(ang)*0.35, y:G.py+Math.sin(ang)*0.35, z:EYE_Z+slope*0.35,
     vx:Math.cos(ang)*w.speed, vy:Math.sin(ang)*w.speed, vz:slope*w.speed,
-    dmg:wDmg(), splash:w.splash, splashDmg:w.splashDmg*G.dmgMul, life:2.6, spin:Math.random()*TAU, age:0
+    dmg:wDmg(), splash:w.splash, splashDmg:w.splashDmg*G.dmgMul, life:2.6, spin:Math.random()*TAU, age:0, aim:G.ads>=LS_AIM   /* _67 */
   });
 }
 function updateRockets(dt){
@@ -9488,6 +9513,7 @@ function explodeBucket(r){
   A.blast();
   const d2p=(G.px-cx)*(G.px-cx)+(G.py-cy)*(G.py-cy);
   G.shake=Math.max(G.shake, clamp(1.1-Math.sqrt(d2p)*0.14,0.35,1.1));
+  lsAimed=!!(LS_BUCKET&&r.aim);   /* _67 */
   /* radial damage with linear falloff; direct contact already counted in dmg */
   for(let i=G.alive.length-1;i>=0;i--){
     const e=G.alive[i], dx=e.x-cx, dy=e.y-cy, d=Math.hypot(dx,dy);
@@ -9496,6 +9522,7 @@ function explodeBucket(r){
     const amt=(d<0.5?r.dmg:0)+r.splashDmg*f;
     if(amt>0){ brkNoteBlast(e,amt,cx,cy,cz); damageEnemy(e,amt,dx/(d||1),dy/(d||1)); brkCheck(e); G.hitT=0; }
   }
+  lsAimed=false;
   if(G.realm===0){ const c=vcFind();   /* _37: one hit for a bucket that bursts in range */
     if(c&&!c.open&&Math.hypot(c.x-cx,c.y-cy)<=r.splash) vcHit(); }
   const col=PAL[(Math.random()*PAL.length)|0];
@@ -9705,6 +9732,23 @@ function damageEnemy(e,amt,dx,dy){
   if(e.hp<=0) killEnemy(e,pan); else A.hitEnemy(pan);
 }
 
+/* ---------- _67: LONG SHOTS (Carlos 2026-12-27) ----------
+   Kill an enemy while aiming down sights from LS_D[i] map squares or more: LS_CR[i] flat credits (no combo, no BLACK-MARKET TAP, not in the
+   breach chain) and its name over the enemy. Precinct only (the Gallery has its own special kills); mini spiders never count; a bucket only
+   if LS_BUCKET. Counted for the achievements to come: np_long = {n:[per step], far:longest kill in squares x 10}. */
+let LS_FOG=8, LS_DOT=1.3, LS_ON=1, LS_D=[6.5,8.5,10], LS_CR=[15,25,40], LS_NAME=['LS_0','LS_1','LS_2'], LS_AIM=0.9, LS_BUCKET=1, LS_GAL=1;
+let lsAimed=false, lsLog=null;
+function longTier(e,ET){
+  if(!LS_ON||!lsAimed||ET.mini||ET.crit||(G.inGal&&!LS_GAL)) return -1;
+  const d=Math.hypot(e.x-G.px,e.y-G.py); let t=-1; for(let i=0;i<LS_D.length;i++) if(d>=LS_D[i]) t=i; return t;
+}
+function longShot(e,ET,t){
+  const cr=LS_CR[t]; G.credits+=cr; G.waveCredits+=cr; if(G.inGal) G.galCredits+=cr;
+  galFloat(e.x,e.y,e.lz+ET.sc*1.05,'<b class="ls">'+T(LS_NAME[t])+'</b><span class="c">+'+cr+' '+T('CR')+'</span>'); if(galFl.length) galFl[galFl.length-1].l=GALF_T+0.45;   /* two lines to read: a bit longer than a plain "+6 CR" */
+  A.galk(t?3:0);
+  try{ lsLog=lsLog||JSON.parse(localStorage.getItem('np_long')||'null')||{n:[0,0,0],far:0}; lsLog.n[t]++;
+    lsLog.far=Math.max(lsLog.far,Math.round(Math.hypot(e.x-G.px,e.y-G.py)*10)); localStorage.setItem('np_long',JSON.stringify(lsLog)); }catch(err){}
+}
 function killEnemy(e,pan){
   const ET=ETYPE[e.t];   /* NOT `T`: that shadows the translator T(), and
                             the fracture alert below calls it */
@@ -9720,6 +9764,7 @@ function killEnemy(e,pan){
   /* what the scene paid, so the no-hit bonus has something to multiply */
   if(G.inGal) G.galCredits+=gain;
   if(gtier>=0) galSpecial(e,ET,gtier);   /* _51 */
+  else { const lt=longTier(e,ET); if(lt>=0) longShot(e,ET,lt); }   /* _67 */
   if(e.gal) galRelease(e,true);
   if(G.combo>=3) showCombo(G.combo,mult);
   /* a kill while a breach is open feeds its own chain, paid as one lump when
@@ -10406,7 +10451,7 @@ const GAL_SECS=42, GAL_ALARM=7;
 /* _38: one visit = GAL_VISIT scenes on ONE clock (Carlos: "one big clock"). A cleared scene adds
    GAL_FAST seconds; the clock is frozen through the end-of-scene beat and the elevator ride.
    GAL_SECS is still the per-scene feel number the TEST harness and t24 grew up with. */
-const GAL_VISIT=3, GAL_SECS_VISIT=110, GAL_FAST=4;
+const GAL_VISIT=3, GAL_SECS_VISIT=127 /* _67: was 110, +15 % */, GAL_FAST=4;
 /* the freight elevator, in seconds: bars in, gate down, shaft, blackout (next scene built here),
    gate up, bars out. Ticked on the game clock in updGallery -- pause-safe, no setTimeouts. */
 /* _39: the ride goes UP and is ~7.4 s (was 4.35). Phase 2 opens with LIFT_RV seconds in which the shaft wall
@@ -10478,7 +10523,7 @@ const GALK_PILL_MS=1300;
 let GALKO_ON=1, GALKO_HP=0.50, GALKO_T=1.6;
 /* _51 -- arrival protection: SAFE_T seconds in which nothing in the precinct can hurt you, after every return
    from the Gallery (knockout, clock-out, full clear -- it starts once the free card is taken) and from the Grove. */
-let SAFE_T=2.0;
+let SAFE_T=4.0;   /* _67 (Carlos): was 2 */
 /* _51 -- FULL CLEAR (all GAL_VISIT scenes): full integrity + one free upgrade out of three. An upgrade that is
    already maxed shows as MAX INTEGRITY +GALC_MXN instead (uncapped). GALC_ON=0 turns the reward off. */
 let GALC_ON=1, GALC_MXN=20;
@@ -11677,14 +11722,15 @@ function galFloatTick(dt){
   const hor=0.5+clamp(G.pitch,-PITCH_DN,PITCH_UP);
   for(let i=galFl.length-1;i>=0;i--){
     const f=galFl[i]; f.t+=dt;
-    if(f.t>=GALF_T){ f.d.remove(); galFl.splice(i,1); continue; }
+    const L=f.l||GALF_T;   /* _67: its own life */
+    if(f.t>=L){ f.d.remove(); galFl.splice(i,1); continue; }
     const sx=f.x-G.px, sy=f.y-G.py, trX=inv*(dirY*sx-dirX*sy), trY=inv*(-plY*sx+plX*sy);
     if(trY<=0.14){ f.d.style.opacity='0'; continue; }
-    const z=f.z+GALF_RISE*f.t/GALF_T;
+    const z=f.z+GALF_RISE*f.t/L;
     const zm=G.zoom||1;   /* _59 */
     f.d.style.left=(50*(1+zm*trX/trY)).toFixed(2)+'%';
     f.d.style.top=(Math.max(galFloatMin,0.5+zm*(hor+(EYE_Z-z)/trY-0.5))*100).toFixed(2)+'%';   /* _52: never up into the pill row */
-    const a=f.t<0.08?f.t/0.08:(f.t>GALF_T-0.35?(GALF_T-f.t)/0.35:1);
+    const a=f.t<0.08?f.t/0.08:(f.t>L-0.35?(L-f.t)/0.35:1);
     f.d.style.opacity=a.toFixed(2);
   }
 }
@@ -11772,9 +11818,18 @@ function takeGalPick(i){
 }
 
 /* ---------- _51: arrival protection ---------- */
-let safeShown=false;
+let safeShown=false, safeBarK=-1;
+/* _67: the shield bar: the Gallery's shield symbol + a bar that runs down with the protection. Writes only when it moved */
+function safeBarFx(){
+  const n=G.safeT>0?Math.max(1,Math.ceil(100*G.safeT/SAFE_T)):0; if(n===safeBarK) return;
+  const b=document.getElementById('safeBar'); if(!b) return;
+  if((n>0)!==(safeBarK>0)) b.classList.toggle('on',n>0); safeBarK=n;
+  if(n>0) b.lastElementChild.firstElementChild.style.transform='scaleX('+(n/100)+')';
+}
 function safeFx(){
-  const o=(G.safeT>0)?clamp(G.safeT/0.4,0,1)*(0.62+0.38*Math.sin(G.t*13)):0;
+  /* _67: 4 s is long for a blinking edge: a calm glow, it only blinks in the last second */
+  const o=(G.safeT>0)?clamp(G.safeT/0.4,0,1)*(G.safeT<1?0.5+0.3*Math.sin(G.t*13):0.5):0;
+  safeBarFx();
   if(o>0||safeShown){ const n=document.getElementById('safefx'); if(n) n.style.opacity=o.toFixed(2); safeShown=o>0; }
 }
 function galRelease(e,killed){
@@ -12269,14 +12324,102 @@ function wardenHurl(e){
   for(let k=0;k<14;k++) burst(x,y,WH_Z0+0.1,[255,170,255],1,cx*1.2+(Math.random()-0.5)*1.6,cy*1.2+(Math.random()-0.5)*1.6);
   if(WH_TRAIL>0){ const q={x:x,y:y,z:WH_Z0}; for(let k=0;k<12;k++) whSpark(q,1.6); }   /* _49: a ring of sparkles at the mouth */
 }
-function maybeDropHeart(x,y){
+/* ---------- _68: SHIELD and SLOW MOTION drops (Carlos 2026-12-27) ----------
+   A kill that dropped no heart can drop a SHIELD (PU_SEC[0] s nothing hurts, the same G.safeT as the portal shield) or a SLOW MOTION
+   (PU_SEC[1] s: the enemies, their bites, their arrival, the flying paint and everything that breathes run at PU_K speed; the gun's own movement and its reload at
+   PU_GK (a new gun movement must use G.gt too); you walk, turn and shoot at full speed, and the breach clock runs on). Chance per kill = PU_TAB by health (his numbers, straight lines
+   between them) + up to PU_CW when PU_CN enemies or more are within PU_CR squares. Precinct only, one of each on the floor, never while the same
+   one is running. The heart uses HT_TAB / HT_DRY, also his numbers. */
+let PU_ON=1, PU_SEC=[4,4], PU_K=0.4, PU_GK=0.6, PU_LIFE=16, PU_CW=0.04, PU_CN=8, PU_CR=4;
+let PU_TAB=[[1,0.02],[0.75,0.05],[0.5,0.07],[0.25,0.12],[0.10,0.15]];
+let HT_TAB=[[1,0.016],[0.92,0.020],[0.9199,0.056],[0.75,0.08],[0.5,0.13],[0.25,0.18],[0.10,0.22]], HT_DRY=13;
+let PU_TRAIL=0.42;   /* his picks (Copy summary 12-27): Gallery shield + arcade sound, paint hourglass + deep woosh, ghost trails with violet edges, movement AND reload of the gun at PU_GK */
+let PU_SPR=[[],[]];
+function tabAt(T,h){ if(h>=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(h>=T[i][0]) return lerp(T[i][1],T[i-1][1],(h-T[i][0])/(T[i-1][0]-T[i][0])); return T[T.length-1][1]; }
+function puCrowd(){ let n=0; for(const e of G.alive) if(!(e.spawnT>0)&&(e.x-G.px)*(e.x-G.px)+(e.y-G.py)*(e.y-G.py)<PU_CR*PU_CR) n++; return Math.min(1,n/PU_CN); }
+function puChance(){ return (tabAt(PU_TAB,clamp(G.hp/G.maxhp,0,1))+PU_CW*puCrowd()); }
+function maybeDropPower(x,y){
+  if(!PU_ON||G.realm!==0) return;
+  let nh=0; for(const p of G.pickups) if(!p.vc&&!p.wh&&!p.gh&&!p.pu) nh++;
+  const c=puChance()/(nh<MAXHEARTS?1-tabAt(HT_TAB,clamp(G.hp/G.maxhp,0,1)):1), r=Math.random(),   /* a kill that dropped a heart never gets here: made up for, so the table is the real chance per kill */
+        k=r<c?1:r<2*c?2:0;
+  if(!k||(k===1?G.safeT:G.slowMo)>0) return;
+  for(const p of G.pickups) if(p.pu===k) return;
+  dropPower(k,x,y);
+}
+function dropPower(k,x,y){ const p={pu:k,x:x,y:y,life:PU_LIFE,seed:Math.random()*10,spr:PU_SPR[k-1],sz:0.50,lift:0.42,bobA:0.10}; G.pickups.push(p); return p; }
+function takePower(k,p){
+  if(k===1){ G.safeT=Math.max(G.safeT||0,PU_SEC[0]); A.power(0); puName(T('PU_SH'),'#8ff8ff'); }
+  else { G.slowMo=PU_SEC[1]; A.power(2); puName(T('PU_SM'),'#ffd65a'); }
+  if(p) for(let i=0;i<22;i++) burst(p.x,p.y,0.42,k===1?(i&1?[62,240,255]:[230,255,255]):(i&1?[255,194,31]:[255,245,200]),1,(Math.random()-0.5)*2,(Math.random()-0.5)*2);
+}
+function maybeDropHeart(x,y){ const n0=G.pickups.length; heartRoll(x,y); if(G.pickups.length===n0) maybeDropPower(x,y); }
+/* once a frame: the slow-motion bar, its screen look, and the sounds of both running out */
+let slowBarK=-1, slowOnK=false, shOnK=0, puNameT=0, puG=null;
+/* the name, small, over the bars for a moment: the big toast would cover the enemies */
+function puName(t,c){ const b=document.getElementById('puName'); b.textContent=t; b.style.color=c; b.classList.add('on'); puNameT=1.3; }
+function slowFx(dt){
+  let mute=G.mode!=='play'; if(puG!==G){ puG=G; mute=true; shOnK=0; }   /* a new run: nothing of the last one rings on */
+  if(G.slowMo>0&&(G.realm!==0||G.inGal)){ G.slowMo=0; mute=true; }     /* it stays behind at the portal */
+  if(puNameT>0){ puNameT-=dt; if(puNameT<=0) document.getElementById('puName').classList.remove('on'); }
+  const on=G.slowMo>0, n=on?Math.max(1,Math.ceil(100*G.slowMo/PU_SEC[1])):0;
+  if(n!==slowBarK){ const b=document.getElementById('slowBar'); if((n>0)!==(slowBarK>0)) b.classList.toggle('on',n>0); slowBarK=n; if(n) b.lastElementChild.firstElementChild.style.transform='scaleX('+(n/100)+')'; }
+  if(on!==slowOnK){ slowOnK=on; const f=document.getElementById('slowFx'); f.className=on?'on':''; if(!on&&!mute) A.power(3); }
+  if(G.safeT>0.3) shOnK=1; else if(shOnK&&G.safeT>0){ shOnK=0; if(!mute) A.power(1); }
+}
+
+/* ---------- the art: 128x128, 8 frames, like the hearts ---------- */
+const PU_PATH='M23 3l18 7v13c0 12-8 20-18 24C13 43 5 35 5 23V10z';   /* the Gallery's shield symbol, 46x50 */
+function sprPower(k,f,total){
+  const cv=mkCv(SPR,SPR), x=cv.getContext('2d',{willReadFrequently:true}), ph=f/total*TAU, s=Math.sin(ph); x.lineCap=x.lineJoin='round';
+  const glow=(rgb,a,r)=>{ x.save(); x.globalCompositeOperation='lighter'; ghGlow(x,64,64,r||62,rgb,a); x.restore(); };
+  if(k===0){
+    glow('62,240,255',0.20+0.06*s);
+    const shape=(sc,cy)=>{ const p=new Path2D(); p.addPath(new Path2D(PU_PATH),new DOMMatrix([sc,0,0,sc,64-23*sc,cy-25*sc])); return p; };
+    {                     /* the Gallery's symbol as glass, a shine running over it */
+      const p=shape(2.05,64); x.fillStyle='rgba(3,24,38,0.80)'; x.fill(p);
+      const g=x.createLinearGradient(20,10,108,118); g.addColorStop(0,'rgba(170,252,255,0.96)'); g.addColorStop(0.5,'rgba(62,225,250,0.80)'); g.addColorStop(1,'rgba(16,120,205,0.88)'); x.fillStyle=g; x.fill(p);
+      x.save(); x.clip(p); const sx=-50+f/total*230; x.fillStyle='rgba(255,255,255,0.55)'; x.beginPath(); x.moveTo(sx,0); x.lineTo(sx+18,0); x.lineTo(sx-22,128); x.lineTo(sx-40,128); x.fill(); x.fillStyle='rgba(255,255,255,0.28)'; x.beginPath(); x.moveTo(sx+26,0); x.lineTo(sx+33,0); x.lineTo(sx-7,128); x.lineTo(sx-14,128); x.fill(); x.restore();
+      x.lineWidth=11; x.strokeStyle='#04121c'; x.stroke(p); x.lineWidth=6.5; x.strokeStyle='#3ef0ff'; x.stroke(p); x.lineWidth=2; x.strokeStyle='#eaffff'; x.stroke(p);
+    }
+  } else {
+    glow('255,194,31',0.18+0.06*s);
+    {                     /* an hourglass with paint running through it */
+      const gl=new Path2D('M34 22 C34 48 56 54 58 64 C56 74 34 80 34 106 L94 106 C94 80 72 74 70 64 C72 54 94 48 94 22 Z'); x.fillStyle='rgba(20,10,40,0.78)'; x.fill(gl);
+      x.save(); x.clip(gl); x.fillStyle='#ff4fc4'; x.beginPath(); x.moveTo(30,38+1.5*s); x.quadraticCurveTo(64,46-2*s,98,38+1.5*s); x.lineTo(98,64); x.lineTo(30,64); x.fill();
+      x.fillStyle='#2fe9ff'; x.beginPath(); x.moveTo(26,96); x.quadraticCurveTo(64,74+2*s,102,96); x.lineTo(102,110); x.lineTo(26,110); x.fill(); x.fillStyle='#ff4fc4'; x.fillRect(62.2,60,3.6,10);
+      for(let q=0;q<3;q++){ const u=((f/total)+q/3)%1; x.fillStyle=u>0.7?'#8fb0ff':'#ff4fc4'; x.beginPath(); x.ellipse(64,68+u*20,2.6,4.2,0,0,TAU); x.fill(); } x.fillStyle='rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(46,34,4,11,0.35,0,TAU); x.fill(); x.beginPath(); x.ellipse(45,96,3.4,9,-0.4,0,TAU); x.fill(); x.restore();
+      x.lineWidth=9; x.strokeStyle='#1c1002'; x.stroke(gl); x.lineWidth=4.5; x.strokeStyle='#fff3c4'; x.stroke(gl); for(const y of [17,111]){ x.lineWidth=17; x.strokeStyle='#1c1002'; x.beginPath(); x.moveTo(33,y); x.lineTo(95,y); x.stroke(); x.lineWidth=11; x.strokeStyle='#ffc21f'; x.stroke(); x.lineWidth=2.4; x.strokeStyle='#fff6c8'; x.beginPath(); x.moveTo(35,y-3); x.lineTo(80,y-3); x.stroke(); }
+    }
+  }
+  return u32of(cv);
+}
+function buildPower(){ for(let k=0;k<2;k++) for(let f=0;f<8;f++) PU_SPR[k][f]=sprPower(k,f,8); }
+
+/* ---------- the sounds. ev 0 shield on, 1 shield runs out (ARCADE), 2 slow motion on, 3 back to normal (DEEP WOOSH) ----------
+   Only uses the context it is given, so it plays live or renders offline. A noise gain starts at 0 (the _58 click). */
+let PU_VOL=1, PU_LV=[1.5,1.5,0.85,0.6];
+function PU_FX(C,dest,t,ev,nb){
+  const out=C.createGain(); out.gain.value=PU_VOL*PU_LV[ev]; out.connect(dest); let end=0;
+  const env=(a,g,s0,at,dur)=>{ a.gain.setValueAtTime(0.0001,t+s0); a.gain.exponentialRampToValueAtTime(g,t+s0+at); a.gain.exponentialRampToValueAtTime(0.0006,t+s0+dur); end=Math.max(end,s0+dur); };
+  const tn=(type,f0,f1,s0,dur,g,at,cut)=>{ const o=C.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t+s0); o.frequency.exponentialRampToValueAtTime(Math.max(18,f1),t+s0+dur); const a=C.createGain(); env(a,g,s0,at||0.006,dur);
+    if(cut){ const l=C.createBiquadFilter(); l.type='lowpass'; l.frequency.setValueAtTime(cut[0],t+s0); l.frequency.exponentialRampToValueAtTime(cut[1],t+s0+dur); o.connect(l); l.connect(a); } else o.connect(a); a.connect(out); o.start(t+s0); o.stop(t+s0+dur+0.03); };
+  /* the whoosh: a band of noise that slides in pitch while it swells and fades */
+  const wh=(f0,f1,s0,dur,g,peak,q)=>{ if(!nb) return; const n=C.createBufferSource(); n.buffer=nb; n.loop=true; const b=C.createBiquadFilter(); b.type='bandpass'; b.Q.value=q||1.1; b.frequency.setValueAtTime(f0,t+s0); b.frequency.exponentialRampToValueAtTime(f1,t+s0+dur);
+    const a=C.createGain(); a.gain.value=0; env(a,g,s0,dur*(peak||0.3),dur); n.connect(b); b.connect(a); a.connect(out); n.start(t+s0,Math.random()*0.4); n.stop(t+s0+dur+0.03); };
+  if(ev===0){ [523,659,784,1047].forEach((f,i)=>tn('square',f,f,i*0.055,0.075,0.085)); tn('square',1568,1568,0.22,0.30,0.06); tn('triangle',784,784,0.22,0.38,0.16); }
+  else if(ev===1){ tn('square',784,784,0,0.06,0.07); tn('square',523,523,0.07,0.11,0.07); }
+  else if(ev===2){ wh(3800,170,0,0.80,0.95,0.24,0.9); tn('sine',330,46,0,0.80,0.30,0.05); }
+  else { wh(220,3400,0,0.38,0.60,0.78,0.9); tn('sine',60,300,0,0.38,0.20,0.25); }
+  return end;
+}
+function heartRoll(x,y){
   G.dryKills++;
-  let nh=0; for(let i=0;i<G.pickups.length;i++) if(!G.pickups[i].vc&&!G.pickups[i].wh&&!G.pickups[i].gh) nh++;   /* _37: the cache is not a heart; _47: nor is the Warden's; _50: Grove hearts have their own rule */
+  let nh=0; for(let i=0;i<G.pickups.length;i++) if(!G.pickups[i].vc&&!G.pickups[i].wh&&!G.pickups[i].gh&&!G.pickups[i].pu) nh++;   /* _37: the cache is not a heart; _47: nor is the Warden's; _50: Grove hearts have their own rule */
   if(nh>=MAXHEARTS) return;
   const frac=clamp(G.hp/G.maxhp,0,1);
-  let chance=0.045+0.14*(1-frac);        // ~7% at healthy hp, ~17% near death
-  if(frac>0.92) chance*=0.35;            // barely drop when you're topped up
-  if(frac<0.35&&G.dryKills>=15) chance=1;// pity: no unrecoverable slides
+  let chance=tabAt(HT_TAB,frac);         /* _68: his table */
+  if(frac<0.35&&G.dryKills>=HT_DRY) chance=1;// pity: no unrecoverable slides
   if(Math.random()>=chance) return;
   G.dryKills=0;
   G.pickups.push({x:x,y:y,life:24,seed:Math.random()*10});
@@ -12431,7 +12574,7 @@ function startWave(){
   G.spawnQ=waveComposition(G.wave);
   G.waveTotal=G.spawnQ.length;          /* _15: the HUD's "x / y left" needs a denominator */
   G.spawnT=0.5; G.waveActive=true; G.mode='play';
-  G.spr=0; G.sprLock=false; G.run=0;   /* _64: every wave starts with a fresh sprint */
+  G.spr=0; G.sprLock=false; G.sprBlk=0; G.run=0;   /* _64: every wave starts with a fresh sprint */
   mouse.down=false;
   document.getElementById('ovShop').classList.remove('on');
   A.waveStart();
@@ -13066,9 +13209,9 @@ let sprKey='';
 function updSprintHud(){
   const n=G.inGal?0:Math.min(10,Math.ceil(G.spr*10-1e-6)), k=n+(G.sprLock?'L':'')+(G.sprOn?'R':'');
   if(k===sprKey) return; sprKey=k;
-  const b=el('sprBar'); b.classList.toggle('on',n>0); b.classList.toggle('lock',G.sprLock);
+  const b=el('sprBar'); b.classList.toggle('on',n>0); b.classList.toggle('full',G.sprLock);
   if(n>0||!G.spr) for(let i=0;i<10;i++) b.children[i].classList.toggle('on',i<n);
-  stickEl.classList.toggle('run',G.sprOn); stickEl.classList.toggle('lock',G.sprLock);
+  stickEl.classList.toggle('run',G.sprOn);
 }
 function updBreachChip(){
   let txt='', cls='';
@@ -13403,7 +13546,8 @@ function tryReload(){
 
 /* ---------- update ---------- */
 function update(dt){
-  G.t+=dt;
+  const slo=G.slowMo>0, gdt=slo?dt*PU_GK:dt;   /* _68 */
+  G.t+=slo?dt*PU_K:dt; G.gt=(G.gt||0)+gdt;
   /* _25 reset this every frame, so only same-frame pile-ups tapered. _28:
      it decays instead (time constant KILLFX_TAU), so 4-7 kills in quick
      succession taper too, and the burst is back to full within ~0.8 s of the last kill. */
@@ -13411,7 +13555,7 @@ function update(dt){
   updBossBar();
 
   G.cool=Math.max(0,G.cool-dt);
-  G.kick=Math.max(0,G.kick-dt*5.5);
+  G.kick=Math.max(0,G.kick-gdt*5.5);
   G.shake=Math.max(0,G.shake-dt*3.2);
   if(toastT>0){toastT-=dt; if(toastT<=0) el('toast').style.opacity='0';}
   if(comboT2>0){comboT2-=dt; if(comboT2<=0) el('combo').style.opacity='0';}
@@ -13419,9 +13563,9 @@ function update(dt){
   if(G.safeT>0&&G.mode==='play') G.safeT=Math.max(0,G.safeT-dt);   /* _51 */
   safeFx(); galFloatTick(dt); brkStep(dt);
   if(G.flash>0){G.flash-=dt*3.2; el('dmgv').style.opacity=String(clamp(G.flash,0,1)*0.8);}
-  if(G.swap>0) G.swap-=dt;
+  if(G.swap>0) G.swap-=gdt;
   updateRockets(dt);
-  if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){G.reloading=0;G.ammo[G.curW]=wMag();updHud();} }
+  if(G.reloading>0){ G.reloading-=gdt; if(G.reloading<=0){G.reloading=0;G.ammo[G.curW]=wMag();updHud();} }
   if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
   updChain(); updMoney();
 
@@ -13437,7 +13581,7 @@ function update(dt){
     const dk=Math.exp(-dt*3); G.swayT[0]*=dk; G.swayT[1]*=dk;
     const want=G.mode==='play'&&(G.adsOn||G.adsHold)&&!(G.inGal&&(G.galCov>GAL_COVFIRE||G.galLift||G.galIn));
     G.ads=clamp(G.ads+clamp((want?1:0)-G.ads,-dt/ADS_T,dt/ADS_T),0,1); G.zoom=1+(ADS_ZOOM-1)*gEase(G.ads);
-    G.fireT+=dt; G.hitT+=dt; G.xbl*=Math.exp(-dt*5); }
+    G.fireT+=gdt; G.hitT+=dt; G.xbl*=Math.exp(-dt*5); }
   mouse.dx=0; mouse.dy=0;
   if(keys['ArrowLeft'])  G.ang-=2.4*dt;
   if(keys['ArrowRight']) G.ang+=2.4*dt;
@@ -13488,7 +13632,8 @@ function update(dt){
   /* a Warden stomp halves you for STOMP_SLOW seconds — heavy legs, not a stun */
   if(G.slowT>0) G.slowT-=dt;
   stepSprint(dt,Math.min(1,len));   /* _64 */
-  const sprK=1+(lerp(SPR_MUL,SPR_WET/SLICK_MULT,G.slick)-1)*G.run*sprShare(fwd,str);
+  G.relK=clamp((G.relK||0)+(G.reloading>0?dt:-dt)/0.15,0,1);   /* _68 */
+  const sprK=Math.max(1,(1+(lerp(SPR_MUL,SPR_WET/SLICK_MULT,G.slick)-1)*G.run*sprShare(fwd,str))*(1-SPR_REL*G.relK));
   const spd=G.speed*(1+(SLICK_MULT-1)*G.slick)*sprK*(G.slowT>0?0.5:1)*dt;
   const nx=G.px+(dirX*fwd+(-dirY)*str)*spd;
   const ny=G.py+(dirY*fwd+(dirX)*str)*spd;
@@ -13539,7 +13684,7 @@ function update(dt){
   }
   if(G.mode==='play'&&G.waveActive){
     if(G.spawnQ.length){
-      G.spawnT-=dt;
+      G.spawnT-=slo?dt*PU_K:dt;
       const gap=clamp(1.35-G.wave*0.05,0.24,1.35);
       const cap=Math.min(40,18+G.wave);          // concurrency grows with the wave
       const burstN=G.wave>=10?2:1;               // late waves arrive in pairs
@@ -13572,6 +13717,7 @@ function update(dt){
   }
 
   syncFlow();
+  const dtR=dt; if(slo) dt*=PU_K;   /* _68: the enemies' clock only */
   for(let i=G.alive.length-1;i>=0;i--){
     const e=G.alive[i], T=ETYPE[e.t];
     if(e.flash>0) e.flash-=dt;
@@ -13717,6 +13863,8 @@ function update(dt){
     }
   }
 
+  dt=dtR; if(slo) G.slowMo=Math.max(0,G.slowMo-dt);
+  slowFx(dt);
   updBreaches(dt);
   /* bolts run outside updGallery so one already in the air still lands after
      the scene's clock has stopped — a shot fired at 0.2s left is a real shot */
@@ -13773,11 +13921,11 @@ function update(dt){
     p.life-=dt;
     if(p.life<=0){ G.pickups.splice(i,1); continue; }
     const px2=p.x-G.px, py2=p.y-G.py;
-    if(px2*px2+py2*py2 < 0.40){ G.pickups.splice(i,1); collectHeart(p); }
+    if(px2*px2+py2*py2 < 0.40){ G.pickups.splice(i,1); if(p.pu) takePower(p.pu,p); else collectHeart(p); }
   }
 
   for(let i=G.parts.length-1;i>=0;i--){
-    const p=G.parts[i];
+    const p=G.parts[i], dt=slo?dtR*PU_K:dtR;
     p.life-=dt;
     /* swap-remove: splice() from the middle of a 340-long array, several times
        a frame, is work for nothing when the order does not matter */
@@ -15290,6 +15438,7 @@ function brkWarm(){ try{ for(const i in LOOK_FR) for(const px of LOOK_FR[i]) spr
     ()=>{ HEART=[]; for(let i=0;i<8;i++) HEART.push(sprHeart(i,8));
           WHEART=[]; for(let i=0;i<8;i++) WHEART.push(sprSpiderHeart(i,8));   /* _47 */
           GHEART_I=[]; GHEART_H=[]; for(let i=0;i<8;i++){ GHEART_I.push(sprGroveHeart(1,i,8)); GHEART_H.push(sprGroveHeart(0,i,8)); }   /* _50 */
+          buildPower();   /* _68 */
           step(96); },
     ()=>{ PORTAL=[]; for(let i=0;i<24;i++) PORTAL.push(sprPortal(i,24)); initPortalCracks();
           VCF={c:[[],[],[]],open:[]};   /* _37 */
